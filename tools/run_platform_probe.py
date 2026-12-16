@@ -135,7 +135,7 @@ def no_network_sink():
 def start_server():
     global process
     lines.clear()
-    process=subprocess.Popen([java,'-Xms128m','-Xmx512m','-Dterminal.jline=false']+jvm_options+['-jar','server.jar','nogui'],cwd=RUN,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,errors='replace',creationflags=subprocess.CREATE_NO_WINDOW if os.name=='nt' else 0)
+    process=subprocess.Popen([java,'-Xms128m','-Xmx1G','-Dterminal.jline=false']+jvm_options+['-jar','server.jar','nogui'],cwd=RUN,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,errors='replace',creationflags=subprocess.CREATE_NO_WINDOW if os.name=='nt' else 0)
     def drain():
         with (RUN/'probe-console.log').open('a',encoding='utf8') as out:
             for line in process.stdout:lines.append(line);out.write(line);out.flush()
@@ -245,27 +245,35 @@ def run_110():
 def forwarding_checks():
     """Paper only: no warning behind Velocity modern forwarding, a warning behind BungeeCord IP forwarding."""
     global_config=RUN/'config/paper-global.yml';spigot=RUN/'spigot.yml'
-    original_global=global_config.read_text(encoding='utf-8');original_spigot=spigot.read_text(encoding='utf-8')
+    # Paper 26.4 has no spigot.yml: its bungeecord setting is proxies.bungee-cord.enabled in paper-global.yml.
+    original_global=global_config.read_text(encoding='utf-8');original_spigot=spigot.read_text(encoding='utf-8') if spigot.exists() else None
     try:
-        modern=re.sub(r'(\n  velocity:\n    enabled: )false',r'\1true',original_global,count=1)
+        modern=re.sub(r'(\n  velocity:\n(?:    .*\n)*?    enabled: )false',r'\1true',original_global,count=1)
         modern=re.sub(r"(\n  velocity:\n(?:    .*\n)*?    secret: )''",r"\1probe-forwarding-secret",modern,count=1)
         assert modern!=original_global,'could not turn on Velocity forwarding in paper-global.yml'
         global_config.write_text(modern,encoding='utf-8');start_server()
         assert 'offline mode' not in log() and 'BungeeCord IP forwarding' not in log(),log()[-3000:]
         stop_server();passed('no offline-mode warning on a Paper backend behind Velocity modern forwarding')
         global_config.write_text(original_global,encoding='utf-8')
-        legacy=original_spigot.replace('  bungeecord: false','  bungeecord: true',1)
-        assert legacy!=original_spigot,'could not turn on bungeecord in spigot.yml'
-        spigot.write_text(legacy,encoding='utf-8');start_server()
+        if original_spigot is None:
+            legacy=re.sub(r'(\n  bungee-cord:\n(?:    .*\n)*?    enabled: )false',r'\1true',original_global,count=1)
+            assert legacy!=original_global,'could not turn on bungee-cord in paper-global.yml'
+            global_config.write_text(legacy,encoding='utf-8')
+        else:
+            legacy=original_spigot.replace('  bungeecord: false','  bungeecord: true',1)
+            assert legacy!=original_spigot,'could not turn on bungeecord in spigot.yml'
+            spigot.write_text(legacy,encoding='utf-8')
+        start_server()
         assert 'BungeeCord IP forwarding' in log(),log()[-3000:]
         stop_server();passed('warning on a Paper backend behind BungeeCord IP forwarding')
     finally:
-        global_config.write_text(original_global,encoding='utf-8');spigot.write_text(original_spigot,encoding='utf-8')
+        global_config.write_text(original_global,encoding='utf-8')
+        if original_spigot is not None:spigot.write_text(original_spigot,encoding='utf-8')
 try:
     if kind in ('bukkit','paper'):
         shutil.copy2(ROOT/f'platform-bukkit/build/libs/OriginGate-Bukkit-{v.VERSION}.jar',RUN/'plugins/OriginGate.jar')
         shutil.copy2(args.server,RUN/'server.jar')
-        (RUN/'server.properties').write_text(f'server-ip=127.0.0.1\nserver-port={PORT}\nonline-mode=false\nlevel-type=FLAT\nview-distance=3\nallow-nether=false\nspawn-monsters=false\nspawn-animals=false\ngenerate-structures=false\nsnooper-enabled=false\nmax-players=20\nnetwork-compression-threshold=-1\n')
+        (RUN/'server.properties').write_text(f'server-ip=127.0.0.1\nserver-port={PORT}\nonline-mode=false\nwhite-list=false\nlevel-type=FLAT\nview-distance=3\nallow-nether=false\nspawn-monsters=false\nspawn-animals=false\ngenerate-structures=false\nsnooper-enabled=false\nmax-players=20\nnetwork-compression-threshold=-1\n')
         (RUN/'bukkit.yml').write_text('settings:\n  connection-throttle: -1\n  update-folder: update\nauto-updater:\n  enabled: false\n  on-broken: []\n  on-update: []\n')
         # Spigot's own metrics: opt out, so nothing leaves the machine.
         (RUN/'plugins/PluginMetrics').mkdir(parents=True,exist_ok=True)
