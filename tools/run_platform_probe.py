@@ -245,7 +245,6 @@ def run_110():
 def forwarding_checks():
     """Paper only: no warning behind Velocity modern forwarding, a warning behind BungeeCord IP forwarding."""
     global_config=RUN/'config/paper-global.yml';spigot=RUN/'spigot.yml'
-    # Paper 26.4 has no spigot.yml: its bungeecord setting is proxies.bungee-cord.enabled in paper-global.yml.
     original_global=global_config.read_text(encoding='utf-8');original_spigot=spigot.read_text(encoding='utf-8') if spigot.exists() else None
     try:
         modern=re.sub(r'(\n  velocity:\n(?:    .*\n)*?    enabled: )false',r'\1true',original_global,count=1)
@@ -255,11 +254,12 @@ def forwarding_checks():
         assert 'offline mode' not in log() and 'BungeeCord IP forwarding' not in log(),log()[-3000:]
         stop_server();passed('no offline-mode warning on a Paper backend behind Velocity modern forwarding')
         global_config.write_text(original_global,encoding='utf-8')
-        if original_spigot is None:
-            legacy=re.sub(r'(\n  bungee-cord:\n(?:    .*\n)*?    enabled: )false',r'\1true',original_global,count=1)
-            assert legacy!=original_global,'could not turn on bungee-cord in paper-global.yml'
+        # Paper 26.4 and newer: spigot.yml's bungeecord setting is proxies.bungee-cord.enabled in paper-global.yml.
+        legacy=re.sub(r'(\n  bungee-cord:\n(?:    .*\n)*?    enabled: )false',r'\1true',original_global,count=1)
+        if legacy!=original_global:
             global_config.write_text(legacy,encoding='utf-8')
         else:
+            assert original_spigot is not None,'no bungee-cord enabled setting in paper-global.yml and no spigot.yml'
             legacy=original_spigot.replace('  bungeecord: false','  bungeecord: true',1)
             assert legacy!=original_spigot,'could not turn on bungeecord in spigot.yml'
             spigot.write_text(legacy,encoding='utf-8')
