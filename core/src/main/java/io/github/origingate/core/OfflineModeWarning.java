@@ -41,8 +41,9 @@ public final class OfflineModeWarning {
                 : players ? "bypass.players follows" : "bypass.permissions follow";
         if (mode == Mode.LEGACY_FORWARDING) {
             // Faked IP addresses skip every check, so this is worth one line even without bypasses.
-            return Optional.of("BungeeCord IP forwarding (bungeecord: true) is on: anyone who can reach this server's port "
-                    + "directly can fake their name, UUID, and IP address and skip every check"
+            return Optional.of("BungeeCord IP forwarding (bungeecord: true, or proxies.bungee-cord.enabled: true on Paper 26.4 "
+                    + "and newer) is on: anyone who can reach this server's port directly can fake their name, UUID, and IP "
+                    + "address and skip every check"
                     + (players || permissions ? " (" + set + " the name)" : "")
                     + ". Let only the proxy reach this port, or use Velocity modern forwarding.");
         }

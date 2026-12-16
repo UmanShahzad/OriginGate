@@ -44,7 +44,7 @@ class OfflineModeWarningTest {
 
     @Test void bungeeCordForwardingWarnsEvenWithoutBypasses() throws Exception {
         String plain = OfflineModeWarning.check(Mode.LEGACY_FORWARDING, TestSupport.config(directory)).orElseThrow();
-        assertTrue(plain.startsWith("BungeeCord IP forwarding (bungeecord: true) is on"), plain);
+        assertTrue(plain.startsWith("BungeeCord IP forwarding (bungeecord: true, or proxies.bungee-cord.enabled: true on Paper 26.4 and newer) is on"), plain);
         assertTrue(plain.contains("fake their name, UUID, and IP address"), plain);
         assertFalse(plain.contains("bypass."), plain);
         String withBypasses = OfflineModeWarning.check(Mode.LEGACY_FORWARDING, TestSupport.config(directory,
