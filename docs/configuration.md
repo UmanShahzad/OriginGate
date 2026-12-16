@@ -181,6 +181,6 @@ OriginGate tells you in two ways where names are not checked (offline mode, an o
 | Online-mode server or proxy | No |
 | Paper behind Velocity with modern forwarding (`proxies.velocity.enabled`, from an online-mode proxy) | No. The forwarded name and UUID are signed |
 | Offline-mode server or proxy, or Paper behind an offline-mode proxy (`online-mode: false` in Paper's proxy settings) | Only when `bypass.players` or `bypass.permissions` is set |
-| Spigot or Paper behind BungeeCord IP forwarding (`settings.bungeecord: true`) | Always, one line: anyone who can reach the server's own port can fake the name, UUID, and IP address and skip every check. It is only safe while the port accepts connections from the proxy alone |
+| Spigot or Paper behind BungeeCord IP forwarding (`settings.bungeecord: true`, or `proxies.bungee-cord.enabled: true` on Paper 26.4 and newer) | Always, one line: anyone who can reach the server's own port can fake the name, UUID, and IP address and skip every check. It is only safe while the port accepts connections from the proxy alone |
 
 Installing OriginGate on the proxy instead of the backends avoids the forwarding question entirely.

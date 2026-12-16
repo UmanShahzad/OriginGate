@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.1 (unreleased)
+
+### Fixed
+
+- On Paper 26.4 and newer, a backend behind BungeeCord IP forwarding gets its startup line again. Paper 26.4 removed `spigot.yml` and moved its `bungeecord` setting to `proxies.bungee-cord.enabled` in `config/paper-global.yml`, so OriginGate read the server as plain offline mode: the line was missing, or with `bypass.players` or `bypass.permissions` set, the general offline-mode warning showed instead. Login checks and bypass cautions were not affected.
+
 ## 1.2.0 (2026-11-16)
 
 ### Upgrading from 1.1.x

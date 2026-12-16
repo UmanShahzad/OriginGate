@@ -21,6 +21,8 @@ order: 10
 | Velocity 3.4.0 build 563, Java 25 | All automated login checks pass: allowed join, VPN and proxy kicks, bypass, country rules, deny-addresses, dry-run, lookup failures, reload, API key rotation, commands, and log files |
 | OriginGate 1.1.0 on Velocity 3.4.0 build 563 (Java 25), Paper 1.21.8 build 60 (Java 21), and BungeeCord build 2111 (Java 21) | All earlier checks, plus: an unchanged 1.0.0 `config.yml` and `messages.yml`, the hosting rule, the lookup budget with both failure settings, provider alerts and recovery (received in game by a staff client on Paper), `origingate status`, dropped lookups after 8 logins at once, and the offline-mode warning and bypass caution (no warning on Paper behind Velocity modern forwarding, one line behind BungeeCord IP forwarding) |
 | Velocity-CTD 4.2.1 with LuckPerms and ConsentGate 0.2.0, real proxycheck.io API | Real Java joins: allowed, VPN let in with a bypass permission, VPN kicked without it, lookup reused from storage |
+| OriginGate 1.2.0 on Velocity 4.4.1 and BungeeCord build 2118, Java 25 | All automated Velocity checks (26) and BungeeCord checks (21) pass |
+| OriginGate 1.2.1 (unreleased) on Paper 26.3 build 277 and Paper 26.4 build 71, Java 25, with ViaVersion and ViaBackwards 5.13.0 for a 26.1 test client | All 21 Paper checks pass, including one startup line behind BungeeCord IP forwarding on Paper 26.4, where the setting is `proxies.bungee-cord.enabled` |
 
 MySQL and MariaDB storage passes its automated test (table creation, quoted values, and concurrent writes from two storage instances) against MariaDB 11.4.13, and GitHub Actions runs it against a MariaDB 11.4 container. It has not been run against MySQL itself. SQLite is fully tested.
 
@@ -63,6 +65,6 @@ On any other system (32-bit, ARMv7, FreeBSD, and others), SQLite cannot start. O
 
 ## Offline mode and forwarding
 
-OriginGate finds out at startup whether the server or proxy checks player names: Velocity and BungeeCord from their own `online-mode`, and Bukkit from `online-mode` plus Paper's proxy settings or Spigot's `settings.bungeecord`. Only Velocity modern forwarding from an online-mode proxy counts as safe on an offline-mode backend. BungeeCord IP forwarding always gets one startup line, since a reachable backend port lets anyone fake an IP address. See [offline mode and proxies](configuration.md#offline-mode-and-proxies).
+OriginGate finds out at startup whether the server or proxy checks player names: Velocity and BungeeCord from their own `online-mode`, and Bukkit from `online-mode` plus Paper's proxy settings or Spigot's `settings.bungeecord` (`proxies.bungee-cord.enabled` on Paper 26.4 and newer). Only Velocity modern forwarding from an online-mode proxy counts as safe on an offline-mode backend. BungeeCord IP forwarding always gets one startup line, since a reachable backend port lets anyone fake an IP address. See [offline mode and proxies](configuration.md#offline-mode-and-proxies).
 
 MaxMind uses reader 4.2.0 on Java 17 or newer and reader 2.1.0 on Java 8 through 16. The older reader lacks later decoder fixes. Use genuine MaxMind database files, and prefer Java 17 or newer when your server supports it.
